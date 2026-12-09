@@ -1,0 +1,17 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+backend/db.sqlite3
+
+# Product pictures (import_products downloads them)
+backend/media/
+
+# Node
+node_modules/
+dist/
+
+# Secrets and editor files
+.env
+.vscode/
+update.zip
