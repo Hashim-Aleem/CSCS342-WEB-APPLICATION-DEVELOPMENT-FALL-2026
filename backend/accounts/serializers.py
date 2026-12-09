@@ -53,6 +53,26 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(trim_whitespace=False)
 
 
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(trim_whitespace=False)
+    new_password = serializers.CharField(trim_whitespace=False)
+    confirm_password = serializers.CharField(trim_whitespace=False)
+
+    def validate(self, data):
+        user = self.context['request'].user
+        if not user.check_password(data['current_password']):
+            raise serializers.ValidationError({'current_password': ['Your current password is incorrect.']})
+        if data['new_password'] != data['confirm_password']:
+            raise serializers.ValidationError({'confirm_password': ['The new passwords do not match.']})
+        if data['new_password'] == data['current_password']:
+            raise serializers.ValidationError({'new_password': ['Choose a password you are not using now.']})
+        try:
+            validate_password(data['new_password'], user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({'new_password': error.messages})
+        return data
+
+
 class ProfileSerializer(serializers.Serializer):
     """Reads and updates the logged-in user's details. Email and admin status are read-only."""
 

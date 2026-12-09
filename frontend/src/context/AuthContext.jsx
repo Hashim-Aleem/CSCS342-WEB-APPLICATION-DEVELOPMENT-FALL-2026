@@ -58,6 +58,12 @@ export function AuthProvider({ children }) {
     setAccount(await apiRequest("/auth/profile/", "PATCH", form));
   }
 
+  async function changePassword(form) {
+    const data = await apiRequest("/auth/change-password/", "POST", form);
+    // Django makes a new token, so save it to stay logged in.
+    saveToken(data.token);
+  }
+
   // The FYP pages expect "user" (who is logged in) and "profile" (their details).
   let user = null;
   let profile = null;
@@ -70,7 +76,7 @@ export function AuthProvider({ children }) {
     profile = { name: account.name, phone: account.phone, city: account.city, address: account.address, role: role };
   }
 
-  const value = { loading, user, profile, login, register, logout, saveProfile };
+  const value = { loading, user, profile, login, register, logout, saveProfile, changePassword };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

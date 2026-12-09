@@ -27,6 +27,8 @@ The page designs, CSS, images and product data are adapted from my group's Final
 
 - **AI recommendations:** "Recommended for you" and "You may also like" use TF-IDF and cosine similarity (see `backend/recommendations/engine.py`).
 - **Live notifications:** customers are told when their order status changes, and admins when a new order arrives.
+- **Reviews:** customers can rate and review products after their order is completed.
+- **Order tracking:** customers can follow an order's progress and cancel it while it is pending.
 - **Charts and file upload:** sales charts on the dashboard and product picture uploads.
 
 ## First-time setup (Windows, Command Prompt)
@@ -82,6 +84,11 @@ Then open http://localhost:5173
 | `/api/wishlist/` | GET, POST | Logged in |
 | `/api/wishlist/<id>/` | DELETE | Logged in |
 | `/api/orders/` | GET, POST | Logged in |
+| `/api/auth/change-password/` | POST | Logged in |
+| `/api/orders/<id>/cancel/` | POST | The customer who ordered |
+| `/api/products/<id>/reviews/` | GET | Everyone |
+| `/api/products/<id>/reviews/` | POST | Customers who received it |
+| `/api/reviews/<id>/` | PATCH, DELETE | The writer (admins can delete) |
 | `/api/recommendations/`, `/api/products/<id>/similar/` | GET | Everyone |
 | `/api/notifications/` | GET | Logged in |
 | `/api/customers/`, `/api/admin/dashboard/`, `/api/admin/orders/` | GET | Admin |

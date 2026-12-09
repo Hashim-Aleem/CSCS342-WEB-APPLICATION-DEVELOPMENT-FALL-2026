@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useCartToast } from "../components/CartToastContext";
 import { flyToCart } from "../components/flyToCart";
 import Navbar from "../components/Navbar";
+import ProductReviews from "../components/ProductReviews";
 import Toast from "../components/Toast";
 import { useAuthUser } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -277,6 +278,8 @@ export default function ProductDetail() {
             </section>}
           </section>
         </section>
+
+        <ProductReviews key={product.id} productId={product.id} />
 
         <section className="related-products" aria-labelledby="related-products-title">
           <div className="related-products__head"><div><p>More from Andaaz</p><h2 id="related-products-title">You May Also Like</h2></div><Link to={`/collections?type=${encodeURIComponent(product.category)}`}>View collection <i className="fa-solid fa-arrow-right" /></Link></div>

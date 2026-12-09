@@ -1,6 +1,10 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Count, F, Sum
+from django.db.models.functions import TruncDate
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAdminUser
@@ -9,7 +13,9 @@ from rest_framework.views import APIView
 
 from catalog.models import Product
 from catalog.serializers import ProductSerializer
-from notifications.services import notify_admins_of_new_order, notify_customer_of_status
+from notifications.services import (
+    notify_admins_of_cancelled_order, notify_admins_of_new_order, notify_customer_of_status,
+)
 
 from .models import CartItem, Order, OrderItem, WishlistItem
 from .serializers import (
@@ -24,6 +30,12 @@ def check_stock(product, user, quantity, skip_item_id=None):
     already_in_cart = other_rows.aggregate(total=Sum('quantity'))['total'] or 0
     if already_in_cart + quantity > product.stock:
         raise ValidationError({'detail': f'Only {product.stock} of "{product.name}" in stock.'})
+
+
+def return_stock(order):
+    """Put an order's items back in stock."""
+    for item in order.items.all():
+        Product.objects.filter(id=item.product_id).update(stock=F('stock') + item.quantity)
 
 
 class CartView(APIView):
@@ -133,6 +145,22 @@ class OrderListView(APIView):
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
 
+class CancelOrderView(APIView):
+    @transaction.atomic
+    def post(self, request, order_id):
+        order = generics.get_object_or_404(Order, id=order_id, user=request.user)
+
+        # Cancel only if it is still pending. update() returns how many rows changed.
+        updated = Order.objects.filter(id=order.id, status=Order.Status.PENDING).update(status=Order.Status.CANCELLED)
+        if updated == 0:
+            raise ValidationError({'detail': 'Only a pending order can be cancelled.'})
+
+        order.refresh_from_db()
+        return_stock(order)
+        notify_admins_of_cancelled_order(order)
+        return Response(OrderSerializer(order).data)
+
+
 class AdminOrderListView(generics.ListAPIView):
     permission_classes = [IsAdminUser]
     serializer_class = OrderSerializer
@@ -162,8 +190,7 @@ class AdminOrderView(APIView):
 
         # When an order is cancelled, refused or returned, put its items back in stock once.
         if will_be_closed and not was_closed:
-            for item in order.items.all():
-                Product.objects.filter(id=item.product_id).update(stock=F('stock') + item.quantity)
+            return_stock(order)
 
         status_changed = order.status != new_status
         order.status = new_status
@@ -171,6 +198,30 @@ class AdminOrderView(APIView):
         if status_changed:
             notify_customer_of_status(order)
         return Response(OrderSerializer(order).data)
+
+
+def get_daily_sales(days=15):
+    """Sales for each of the last 15 days. Days without any orders are 0."""
+    today = timezone.localdate()
+    first_day = today - timedelta(days=days - 1)
+
+    orders = Order.objects.exclude(status__in=Order.CLOSED).annotate(day=TruncDate('created_at'))
+    orders = orders.filter(day__gte=first_day).order_by()
+    sales = {}
+    for row in orders.values('day').annotate(total=Sum('total'), count=Count('id')):
+        sales[row['day']] = row
+
+    result = []
+    for number in range(days):
+        day = first_day + timedelta(days=number)
+        row = sales.get(day, {'total': 0, 'count': 0})
+        result.append({
+            'date': day.isoformat(),
+            'label': f'{day.day} {day:%b}',
+            'net_sales': row['total'],
+            'orders': row['count'],
+        })
+    return result
 
 
 class DashboardView(APIView):
@@ -199,6 +250,7 @@ class DashboardView(APIView):
             'orders': orders.count(),
             'sales': sales,
             'status_counts': status_counts,
+            'daily_sales': get_daily_sales(),
             'category_sales': list(category_sales),
             'low_stock': ProductSerializer(low_stock, many=True).data,
             'recent_orders': OrderSerializer(recent, many=True).data,

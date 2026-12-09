@@ -121,11 +121,11 @@ export function TrendChart({ data = [], series, height = 280 }) {
       {active && (
         <div
           className="ax-tooltip"
-          style={{ left: `${(activePoint[0] / width) * 100}%`, top: `${(activePoint[1] / height) * 100}%` }}
+          style={{ left: `min(${(activePoint[0] / width) * 100}%, calc(100% - 90px))`, top: `${(activePoint[1] / height) * 100}%` }}
         >
           <span>{active.label}</span>
           <strong>{series.format(active[series.key])}</strong>
-          <small>{fullNumber(active.transactions)} transactions · {fullNumber(active.units)} units</small>
+          <small>Orders: {fullNumber(active.orders)}</small>
         </div>
       )}
     </div>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import AccountLayout from "../components/AccountLayout";
+import OrderProgress from "../components/OrderProgress";
 import { useAuthUser } from "../context/AuthContext";
-import { fetchMyOrders } from "../services/catalogApi";
+import { cancelOrder, fetchMyOrders } from "../services/catalogApi";
 import { money } from "../utils/store";
 
 export default function MyOrders() {
@@ -12,13 +13,40 @@ export default function MyOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function loadOrders() {
-      if (!user) return;
+  const [cancellingId, setCancellingId] = useState(null);
+
+  async function loadOrders() {
+    try {
       setOrders(await fetchMyOrders());
+      setError("");
+    } catch (problem) {
+      setError(problem.message);
+    } finally {
+      setLoading(false);
     }
-    loadOrders().catch((problem) => setError(problem.message)).finally(() => setLoading(false));
+  }
+
+  // Load the orders now, and check for a new status every 15 seconds.
+  useEffect(() => {
+    if (!user) return undefined;
+    loadOrders();
+    const timer = window.setInterval(loadOrders, 15000);
+    return () => window.clearInterval(timer);
   }, [user?.id]);
+
+  async function cancel(order) {
+    if (!window.confirm(`Cancel order ${order.orderNumber}? This cannot be undone.`)) return;
+    setCancellingId(order.id);
+    let problemText = "";
+    try {
+      await cancelOrder(order.id);
+    } catch (problem) {
+      problemText = problem.message;
+    }
+    await loadOrders();
+    if (problemText) setError(problemText);
+    setCancellingId(null);
+  }
 
   return (
     <AccountLayout active="orders">
@@ -41,7 +69,10 @@ export default function MyOrders() {
                 <td>{order.items.map((item) => <div key={item.id}>{item.quantity} × {item.name} {item.size && `(${item.size})`}</div>)}</td>
                 <td>{new Date(order.created_at).toLocaleDateString("en-PK")}</td>
                 <td>{money(order.total)}</td>
-                <td><span className={`status ${(order.status || "pending").toLowerCase()}`}>{order.status || "Pending"}</span></td>
+                <td>
+                  <OrderProgress status={order.status} />
+                  {order.status === "Pending" && <button type="button" className="cancel-order" disabled={cancellingId === order.id} onClick={() => cancel(order)}>Cancel order</button>}
+                </td>
               </tr>
             ))}
           </tbody>

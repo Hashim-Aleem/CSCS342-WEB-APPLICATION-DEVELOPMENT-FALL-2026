@@ -8,7 +8,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Profile
-from .serializers import CustomerSerializer, LoginSerializer, ProfileSerializer, RegisterSerializer
+from .serializers import (
+    ChangePasswordSerializer, CustomerSerializer, LoginSerializer, ProfileSerializer, RegisterSerializer,
+)
 
 
 def login_response(user, status_code=status.HTTP_200_OK):
@@ -58,6 +60,21 @@ class LogoutView(APIView):
         # Deleting the token means it can never be used again.
         request.user.auth_token.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ChangePasswordView(APIView):
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+
+        # set_password hashes the new password.
+        request.user.set_password(serializer.validated_data['new_password'])
+        request.user.save()
+
+        # Replace the token, so any other device is logged out.
+        Token.objects.filter(user=request.user).delete()
+        token = Token.objects.create(user=request.user)
+        return Response({'token': token.key})
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):

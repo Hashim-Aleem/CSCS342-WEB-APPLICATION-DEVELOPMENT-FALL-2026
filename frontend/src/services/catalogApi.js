@@ -189,6 +189,28 @@ export async function fetchMyOrders() {
   return orders.map(toOrder);
 }
 
+export async function cancelOrder(id) {
+  return toOrder(await apiRequest("/orders/" + id + "/cancel/", "POST"));
+}
+
+// ---------- Reviews ----------
+
+export function fetchReviews(productId) {
+  return apiRequest("/products/" + productId + "/reviews/");
+}
+
+export function createReview(productId, review) {
+  return apiRequest("/products/" + productId + "/reviews/", "POST", review);
+}
+
+export function updateReview(id, review) {
+  return apiRequest("/reviews/" + id + "/", "PATCH", review);
+}
+
+export function deleteReview(id) {
+  return apiRequest("/reviews/" + id + "/", "DELETE");
+}
+
 // ---------- Admin ----------
 
 export async function fetchAdminOrders() {

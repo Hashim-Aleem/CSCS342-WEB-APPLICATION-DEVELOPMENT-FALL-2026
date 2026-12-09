@@ -146,6 +146,37 @@ class StoreTest(APITestCase):
         self.client.force_authenticate(self.other)
         self.assertEqual(len(self.client.get('/api/orders/').data), 0)
 
+    def test_customer_cancels_order(self):
+        self.client.force_authenticate(self.customer)
+        self.add_to_cart(2)
+        order_id = self.client.post('/api/orders/', DELIVERY).data['id']
+        address = f'/api/orders/{order_id}/cancel/'
+
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.post(address).status_code, 404)
+
+        self.client.force_authenticate(self.customer)
+        self.assertEqual(self.client.post(address).data['status'], 'Cancelled')
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
+        self.assertEqual(self.client.post(address).status_code, 400)  # already cancelled
+
+        # An order the store is already preparing cannot be cancelled.
+        self.add_to_cart(1)
+        order_id = self.client.post('/api/orders/', DELIVERY).data['id']
+        Order.objects.filter(id=order_id).update(status='Processing')
+        self.assertEqual(self.client.post(f'/api/orders/{order_id}/cancel/').status_code, 400)
+
+    def test_daily_sales(self):
+        self.client.force_authenticate(self.customer)
+        self.add_to_cart(2)
+        self.client.post('/api/orders/', DELIVERY)
+        self.client.force_authenticate(self.admin)
+        days = self.client.get('/api/admin/dashboard/').data['daily_sales']
+        self.assertEqual(len(days), 15)
+        self.assertEqual((days[-1]['net_sales'], days[-1]['orders']), (2000, 1))
+        self.assertEqual(days[0]['net_sales'], 0)
+
     def test_failed_order_changes_nothing(self):
         self.client.force_authenticate(self.customer)
         self.add_to_cart(5)

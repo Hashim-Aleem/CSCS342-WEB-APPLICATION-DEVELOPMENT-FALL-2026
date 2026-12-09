@@ -59,8 +59,9 @@ export default function Checkout() {
     try {
       const order = await checkoutCart(customer);
       try {
-        // Remember these details for next time.
-        await saveProfile({ name: customer.name, phone: customer.phone, city: customer.city, address: customer.address });
+        // Remember the delivery details for next time. The name is left out, because
+        // an order for someone else must not rename this account.
+        await saveProfile({ phone: customer.phone, city: customer.city, address: customer.address });
       } catch (error) {
         // The order is already placed, so this is not important.
       }
