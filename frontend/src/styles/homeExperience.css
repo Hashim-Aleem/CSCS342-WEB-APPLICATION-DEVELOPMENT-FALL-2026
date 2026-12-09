@@ -1,0 +1,50 @@
+/* Home content below the video hero only. */
+.andaaz-experience{background:#FAF6F1;color:#3A2A22;padding:96px 24px 112px}
+.andaaz-experience__inner,.andaaz-footer__inner{margin:0 auto;max-width:1200px}
+.andaaz-experience__heading{margin:0 auto 54px;max-width:680px;text-align:center}
+.andaaz-experience__heading>p{align-items:center;color:#8B5A44;display:flex;font:600 12px Inter,Arial,sans-serif;gap:10px;justify-content:center;letter-spacing:.18em;margin:0 0 17px;text-transform:uppercase}
+.andaaz-experience__heading>p i{background:#8B5A44;height:10px;transform:rotate(45deg);width:10px}
+.andaaz-experience__heading h2{color:#3A2A22;font:500 clamp(2.7rem,5vw,3.5rem)/1.08 "Playfair Display",Georgia,serif;margin:0}
+.andaaz-experience__heading h2 em,.experience-card h3 em,.andaaz-newsletter h2 em{color:#8B5A44;font-style:italic}
+.andaaz-experience__heading>span{color:#6B5444;display:block;font:400 17px/1.65 Inter,Arial,sans-serif;margin:18px auto 0;max-width:640px}
+.andaaz-experience__grid{display:grid;gap:36px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.experience-card{min-width:0;opacity:0;transform:translateY(14px);transition:opacity 600ms cubic-bezier(.2,.8,.2,1),transform 600ms cubic-bezier(.2,.8,.2,1)}
+.andaaz-experience__grid.is-visible .experience-card{opacity:1;transform:translateY(0)}
+.andaaz-experience__grid.is-visible .experience-card:nth-child(2){transition-delay:100ms}.andaaz-experience__grid.is-visible .experience-card:nth-child(3){transition-delay:200ms}
+.experience-card--gift{margin-top:56px}
+.experience-card__image{aspect-ratio:4/5;border-radius:220px 220px 26px 26px;overflow:hidden;position:relative}
+.experience-card__image--catalog{background:#E9E2DB}
+.experience-card__image--catalog img{height:100%;object-fit:cover;transition:transform 600ms cubic-bezier(.2,.8,.2,1);width:100%}
+.experience-card:hover .experience-card__image--catalog img{transform:scale(1.05)}
+.experience-card__overlay{align-items:center;background:rgba(58,42,34,.7);border:1px solid rgba(230,199,156,.72);border-radius:50%;bottom:20px;color:#E6C79C;display:flex;font-size:19px;height:48px;justify-content:center;position:absolute;right:20px;width:48px}
+.experience-card__image--delivery{background:#E9D6C8}
+.experience-card__image--delivery img{height:100%;object-fit:cover;width:100%}
+.experience-card__content{padding:28px 6px 0;text-align:left}
+.experience-card__content>p{color:#8B5A44;font:600 12px Inter,Arial,sans-serif;letter-spacing:.16em;margin:0 0 11px;text-transform:uppercase}
+.experience-card h3{color:#3A2A22;font:500 clamp(1.8rem,3vw,2rem)/1.1 "Playfair Display",Georgia,serif;margin:0}
+.experience-card__content>span{color:#6B5444;display:block;font:400 15px/1.65 Inter,Arial,sans-serif;margin:13px 0 22px;min-height:74px}
+.experience-action,.experience-action-group a{align-items:center;border:1px solid #3A2A22;border-radius:999px;box-sizing:border-box;color:#3A2A22;display:inline-flex;font:600 14px Inter,Arial,sans-serif;gap:9px;justify-content:center;min-height:48px;padding:0 24px;text-decoration:none;transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,transform 180ms ease}
+.experience-action--dark{background:#3A2A22;color:#fff}.experience-action--dark:hover{background:#8B5A44;border-color:#8B5A44;transform:translateY(-2px)}
+.experience-action--outline{background:transparent}.experience-action--outline:hover{background:#3A2A22;color:#fff}
+.experience-action-group{display:flex;flex-wrap:wrap;gap:10px}
+.experience-card:focus-within .experience-action,.experience-action:focus-visible,.experience-action-group a:focus-visible{outline:3px solid #E6C79C;outline-offset:3px}
+
+.andaaz-footer{background:#2B1F19;border-radius:44px 44px 0 0;color:#F7F0E8;padding:72px 24px 32px}
+.andaaz-newsletter{border-bottom:1px solid #4A372E;display:grid;gap:26px 48px;grid-template-columns:1fr minmax(320px,.92fr);padding-bottom:56px;position:relative}
+.andaaz-newsletter h2{color:#F7F0E8;font:500 clamp(2.2rem,4vw,2.65rem)/1.1 "Playfair Display",Georgia,serif;margin:0}
+.andaaz-newsletter h2 em{color:#E6C79C}.andaaz-newsletter p{color:#D9C8B8;font:400 15px/1.6 Inter,Arial,sans-serif;margin:10px 0 0}
+.andaaz-newsletter form{align-items:center;background:#3A2A22;border:1px solid #5A463B;border-radius:999px;display:flex;gap:8px;min-height:60px;padding:6px 6px 6px 22px}
+.andaaz-newsletter input{background:transparent;border:0;color:#F7F0E8;flex:1;font:400 15px Inter,Arial,sans-serif;min-width:0;outline:0}.andaaz-newsletter input::placeholder{color:#D9C8B8}
+.andaaz-newsletter input:focus-visible{outline:2px solid #E6C79C;outline-offset:4px}
+.andaaz-newsletter button{background:#E6C79C;border:0;border-radius:999px;color:#3A2A22;cursor:pointer;font:600 14px Inter,Arial,sans-serif;min-height:48px;padding:0 21px}
+.andaaz-newsletter button:hover{background:#F7F0E8}.newsletter-message{bottom:20px;font-size:13px!important;grid-column:2;margin:0!important;position:absolute}.newsletter-message.success{color:#C9EED6}
+.andaaz-footer__links{display:grid;gap:40px;grid-template-columns:1.5fr repeat(3,1fr);padding:56px 0}
+.andaaz-footer__brand strong{color:#F7F0E8;display:block;font:500 30px "Playfair Display",Georgia,serif;letter-spacing:.22em}.andaaz-footer__brand p{color:#D9C8B8;font:400 14px/1.65 Inter,Arial,sans-serif;margin:15px 0 0;max-width:220px}
+.andaaz-footer nav{display:grid;align-content:start;gap:2px}.andaaz-footer nav h2{color:#E6C79C;font:600 12px Inter,Arial,sans-serif;letter-spacing:.18em;margin:0 0 12px;text-transform:uppercase}
+.andaaz-footer nav a,.andaaz-footer nav button{align-items:center;background:transparent;border:0;color:#D9C8B8;display:inline-flex;font:400 14px Inter,Arial,sans-serif;min-height:36px;padding:0;text-align:left;text-decoration:none}.andaaz-footer nav a:hover,.andaaz-footer nav button:hover{color:#E6C79C}
+.andaaz-footer__bottom{align-items:center;border-top:1px solid #4A372E;color:#BFAE9F;display:flex;font:400 13px Inter,Arial,sans-serif;gap:18px;justify-content:space-between;padding-top:24px}.andaaz-footer__bottom>div{display:flex;flex-wrap:wrap;gap:18px}.andaaz-footer__bottom a{align-items:center;color:inherit;display:inline-flex;min-height:44px}.andaaz-footer__bottom a:hover{color:#E6C79C}
+.andaaz-footer a:focus-visible,.andaaz-footer button:focus-visible{outline:3px solid #E6C79C;outline-offset:3px}
+
+@media(max-width:800px){.andaaz-experience{padding:76px 24px 88px}.andaaz-experience__grid{grid-template-columns:1fr;max-width:460px;margin:0 auto}.experience-card--gift{margin-top:0}.experience-card__content>span{min-height:0}.andaaz-newsletter{grid-template-columns:1fr}.newsletter-message{bottom:22px;grid-column:1}.andaaz-footer__links{grid-template-columns:repeat(2,minmax(0,1fr))}.andaaz-footer__brand{grid-column:1 / -1}}
+@media(max-width:560px){.andaaz-experience{padding:64px 16px 72px}.andaaz-experience__heading{margin-bottom:38px}.andaaz-experience__heading h2{font-size:2.45rem}.experience-card__image{border-radius:999px 999px 20px 20px}.andaaz-footer{border-radius:30px 30px 0 0;padding:56px 16px 24px}.andaaz-newsletter{padding-bottom:62px}.andaaz-newsletter form{padding-left:16px}.andaaz-newsletter button{padding:0 16px}.andaaz-footer__links{grid-template-columns:1fr;gap:30px;padding:42px 0}.andaaz-footer__brand{grid-column:auto}.andaaz-footer__bottom{align-items:flex-start;flex-direction:column;gap:8px}.experience-action-group{display:grid;grid-template-columns:1fr}.experience-action-group a{width:100%}}
+@media(prefers-reduced-motion:reduce){.experience-card,.experience-card__image--catalog img,.experience-action,.experience-action-group a{transition:none}.experience-card{opacity:1;transform:none}.experience-card--gift{margin-top:0}}
