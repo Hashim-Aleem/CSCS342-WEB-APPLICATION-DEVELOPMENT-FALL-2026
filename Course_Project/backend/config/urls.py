@@ -13,6 +13,7 @@ urlpatterns = [
     path('api/', include('orders.urls')),
     path('api/', include('recommendations.urls')),
     path('api/', include('notifications.urls')),
+    path('api/', include('reviews.urls')),
 ]
 
 # While developing, let Django serve the uploaded product images.

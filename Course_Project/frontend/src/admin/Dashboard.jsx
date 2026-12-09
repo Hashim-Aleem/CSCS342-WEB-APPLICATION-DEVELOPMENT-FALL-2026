@@ -4,7 +4,7 @@ import AdminLayout from "../components/AdminLayout";
 import { useAuthUser } from "../context/AuthContext";
 import { fetchDashboard } from "../services/catalogApi";
 import { money } from "../utils/store";
-import { BarList, CHART_COLORS, DonutChart, fullMoney, fullNumber } from "./charts";
+import { BarList, CHART_COLORS, compactNumber, DonutChart, fullMoney, fullNumber, TrendChart } from "./charts";
 
 function Panel({ eyebrow, title, action, children, className = "" }) {
   return (
@@ -31,6 +31,9 @@ function KpiCard({ icon, label, value, color }) {
     </article>
   );
 }
+
+// Tells the chart which number to draw, and how to write it.
+const SALES_SERIES = { key: "net_sales", label: "Daily sales", color: CHART_COLORS[0], axis: compactNumber, format: fullMoney };
 
 export default function Dashboard() {
   const { profile } = useAuthUser();
@@ -66,6 +69,9 @@ export default function Dashboard() {
               <KpiCard icon="fa-shirt" label="Products" value={fullNumber(data.products)} color={CHART_COLORS[2]} />
               <KpiCard icon="fa-users" label="Customers" value={fullNumber(data.customers)} color={CHART_COLORS[1]} />
             </section>
+            <Panel eyebrow="Last 15 days" title="Daily sales">
+              <TrendChart data={data.daily_sales} series={SALES_SERIES} />
+            </Panel>
             <div className="ax-grid halves">
               <Panel eyebrow="Fulfilment" title="Orders by status">
                 <DonutChart items={data.status_counts.filter((row) => row.count > 0)} valueKey="count" format={fullNumber} centerLabel="Orders" />

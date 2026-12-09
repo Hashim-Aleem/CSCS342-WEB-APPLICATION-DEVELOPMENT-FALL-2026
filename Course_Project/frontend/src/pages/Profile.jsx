@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AccountLayout from "../components/AccountLayout";
+import ChangePassword from "../components/ChangePassword";
 import { useAuthUser } from "../context/AuthContext";
 
 export default function Profile() {
@@ -64,6 +65,7 @@ export default function Profile() {
         {error && <p className="catalog-notice" role="alert">{error}</p>}
         {message && <div id="profileMessage" role="status"><i className="fa-solid fa-check" aria-hidden="true" />{message}</div>}
       </section>
+      <ChangePassword />
     </AccountLayout>
   );
 }
